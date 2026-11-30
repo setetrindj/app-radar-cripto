@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar Cripto RSI+ADX</title>
+  <title>Radar Cripto Personal</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 16px; margin: 0; }
     .container { max-width: 480px; margin: auto; }
@@ -16,6 +16,7 @@
     select, button { width: 100%; padding: 13px; border-radius: 10px; border: none; font-size: 1rem; font-weight: bold; }
     select { background: #0f172a; color: white; border: 1px solid #475569; margin-bottom: 16px; }
     button { background: #0284c7; color: white; cursor: pointer; }
+    button:hover { background: #0369a1; }
     .res-card { background: #1e293b; border-left: 5px solid #64748b; border-radius: 12px; padding: 14px; margin-top: 12px; }
     .bull { border-left-color: #22c55e; }
     .bear { border-left-color: #ef4444; }
@@ -27,19 +28,19 @@
 <body>
 <div class="container">
   <h1>📈 Radar Cripto RSI + ADX</h1>
-  <p class="sub">Escáner Técnico Instantáneo</p>
+  <p class="sub">Escáner Personalizado en Tiempo Real</p>
 
   <div class="card">
-    <label class="title">🪙 Selecciona Criptomonedas:</label>
+    <label class="title">🪙 Tus Criptomonedas:</label>
     <div class="coins" id="coinList">
-      <label class="coin-item"><input type="checkbox" value="XBTUSDT" checked> BTC/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="ETHUSDT" checked> ETH/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="SOLUSDT" checked> SOL/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="AVAXUSDT" checked> AVAX/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="LINKUSDT"> LINK/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="XRPUSDT"> XRP/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="ADAUSDT"> ADA/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="DOGEUSDT"> DOGE/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kraken" value="XBTUSDT" checked> BTC/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kraken" value="ETHUSDT" checked> ETH/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kucoin" value="VELVET-USDT" checked> VELVET/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kucoin" value="H-USDT" checked> H/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kucoin" value="US-USDT" checked> US/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kraken" value="AVAXUSDT" checked> AVAX/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kraken" value="LINKUSDT" checked> LINK/USDT</label>
+      <label class="coin-item"><input type="checkbox" data-ex="kraken" value="SOLUSDT"> SOL/USDT</label>
     </div>
 
     <label class="title">⏱️ Temporalidad:</label>
@@ -51,7 +52,7 @@
       <option value="1440">1 día</option>
     </select>
 
-    <button onclick="analizar()">🔍 ANALIZAR AHORA</button>
+    <button onclick="analizar()">🔍 ANALIZAR MERCADO</button>
   </div>
 
   <div id="resultados"></div>
@@ -74,9 +75,10 @@ function calcRSI(closes, period = 14) {
 }
 
 function calcEMA(closes, period = 200) {
-  const k = 2 / (period + 1);
-  let ema = closes.slice(0, period).reduce((a, b) => a + b, 0) / period;
-  for (let i = period; i < closes.length; i++) ema = closes[i] * k + ema * (1 - k);
+  const len = Math.min(period, closes.length - 1);
+  const k = 2 / (len + 1);
+  let ema = closes.slice(0, len).reduce((a, b) => a + b, 0) / len;
+  for (let i = len; i < closes.length; i++) ema = closes[i] * k + ema * (1 - k);
   return ema;
 }
 
@@ -106,29 +108,48 @@ function calcADX(highs, lows, closes, period = 14) {
   return { adx, pDI, mDI };
 }
 
+async function obtenerVelas(exchange, pair, intervalMin) {
+  if (exchange === "kraken") {
+    const resp = await fetch(`https://kraken.com{pair}&interval=${intervalMin}`);
+    const json = await resp.json();
+    const key = Object.keys(json.result).find(k => k !== 'last');
+    const candles = json.result[key].slice(0, -1);
+    return {
+      highs: candles.map(c => parseFloat(c[2])),
+      lows: candles.map(c => parseFloat(c[3])),
+      closes: candles.map(c => parseFloat(c[4]))
+    };
+  } else {
+    const mapKu = { "15": "15min", "30": "30min", "60": "1hour", "240": "4hour", "1440": "1day" };
+    const proxy = "https://corsproxy.io?";
+    const url = encodeURIComponent(`https://kucoin.com{mapKu[intervalMin]}&symbol=${pair}`);
+    const resp = await fetch(proxy + url);
+    const json = await resp.json();
+    const candles = json.data.reverse().slice(0, -1);
+    return {
+      highs: candles.map(c => parseFloat(c[3])),
+      lows: candles.map(c => parseFloat(c[4])),
+      closes: candles.map(c => parseFloat(c[2]))
+    };
+  }
+}
+
 async function analizar() {
   const resDiv = document.getElementById('resultados');
   const checks = document.querySelectorAll('#coinList input:checked');
   const interval = document.getElementById('timeframe').value;
   if (checks.length === 0) { resDiv.innerHTML = "<p style='text-align:center'>Selecciona al menos una moneda.</p>"; return; }
   
-  resDiv.innerHTML = "<p style='text-align:center'>⏳ Consultando mercado...</p>";
+  resDiv.innerHTML = "<p style='text-align:center'>⏳ Analizando tus monedas...</p>";
   let html = "";
 
   for (let chk of checks) {
     const pair = chk.value;
+    const ex = chk.dataset.ex;
     const label = chk.parentElement.textContent.trim();
     try {
-      const resp = await fetch(`https://kraken.com{pair}&interval=${interval}`);
-      const json = await resp.json();
-      const key = Object.keys(json.result).find(k => k !== 'last');
-      const candles = json.result[key].slice(0, -1);
-
-      const highs = candles.map(c => parseFloat(c[2]));
-      const lows = candles.map(c => parseFloat(c[3]));
-      const closes = candles.map(c => parseFloat(c[4]));
+      const { highs, lows, closes } = await obtenerVelas(ex, pair, interval);
       const precio = closes[closes.length - 1];
-
       const rsi = calcRSI(closes, 14);
       const ema200 = calcEMA(closes, 200);
       const { adx, pDI, mDI } = calcADX(highs, lows, closes, 14);
@@ -152,7 +173,7 @@ async function analizar() {
 
       html += `
         <div class="res-card ${clase}">
-          <div class="row"><strong>🪙 ${label}</strong> <strong>$${precio.toFixed(4)}</strong></div>
+          <div class="row"><strong>🪙 ${label}</strong> <strong>$${precio < 1 ? precio.toFixed(5) : precio.toFixed(2)}</strong></div>
           <div class="row"><span>RSI: <b>${rsi.toFixed(1)}</b></span> <span>ADX: <b>${adx.toFixed(1)}</b></span> <span>EMA200: <b>${sobreEma ? 'Encima ⬆️' : 'Debajo ⬇️'}</b></span></div>
           <div class="badge">${estado}</div>
         </div>`;
