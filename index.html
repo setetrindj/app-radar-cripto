@@ -16,7 +16,6 @@
     select, button { width: 100%; padding: 13px; border-radius: 10px; border: none; font-size: 1rem; font-weight: bold; }
     select { background: #0f172a; color: white; border: 1px solid #475569; margin-bottom: 16px; }
     button { background: #0284c7; color: white; cursor: pointer; }
-    button:active { background: #0369a1; }
     .res-card { background: #1e293b; border-left: 5px solid #64748b; border-radius: 12px; padding: 14px; margin-top: 12px; }
     .bull { border-left-color: #22c55e; }
     .bear { border-left-color: #ef4444; }
@@ -28,19 +27,19 @@
 <body>
 <div class="container">
   <h1>📈 Radar Cripto RSI + ADX</h1>
-  <p class="sub">Escáner Personalizado en Tiempo Real</p>
+  <p class="sub" id="ultimaAct">Escáner Personalizado en Tiempo Real</p>
 
   <div class="card">
     <label class="title">🪙 Tus Criptomonedas:</label>
     <div class="coins" id="coinList">
-      <label class="coin-item"><input type="checkbox" value="BTC_USDT" checked> BTC/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="ETH_USDT" checked> ETH/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="VELVET_USDT" checked> VELVET/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="H_USDT" checked> H/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="US_USDT" checked> US/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="AVAX_USDT" checked> AVAX/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="LINK_USDT" checked> LINK/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="SOL_USDT"> SOL/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="BTC/USDT" checked> BTC/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="ETH/USDT" checked> ETH/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="VELVET/USDT" checked> VELVET/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="H/USDT" checked> H/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="US/USDT" checked> US/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="AVAX/USDT" checked> AVAX/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="LINK/USDT" checked> LINK/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="SOL/USDT"> SOL/USDT</label>
     </div>
 
     <label class="title">⏱️ Temporalidad:</label>
@@ -49,7 +48,6 @@
       <option value="30m" selected>30 minutos</option>
       <option value="1h">1 hora</option>
       <option value="4h">4 horas</option>
-      <option value="1d">1 día</option>
     </select>
 
     <button onclick="analizar()">🔍 ANALIZAR MERCADO</button>
@@ -59,147 +57,47 @@
 </div>
 
 <script>
-function calcRSI(closes, period = 14) {
-  let gains = 0, losses = 0;
-  for (let i = 1; i <= period; i++) {
-    let diff = closes[i] - closes[i - 1];
-    if (diff >= 0) gains += diff; else losses -= diff;
-  }
-  let avgGain = gains / period, avgLoss = losses / period;
-  for (let i = period + 1; i < closes.length; i++) {
-    let diff = closes[i] - closes[i - 1];
-    avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
-    avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
-  }
-  return avgLoss === 0 ? 100 : 100 - (100 / (1 + (avgGain / avgLoss)));
-}
-
-function calcEMA(closes, period = 200) {
-  const len = Math.min(period, closes.length - 1);
-  if (len < 5) return closes[closes.length - 1];
-  const k = 2 / (len + 1);
-  let ema = closes.slice(0, len).reduce((a, b) => a + b, 0) / len;
-  for (let i = len; i < closes.length; i++) ema = closes[i] * k + ema * (1 - k);
-  return ema;
-}
-
-function calcADX(highs, lows, closes, period = 14) {
-  let tr = [], plusDM = [], minusDM = [];
-  for (let i = 1; i < closes.length; i++) {
-    let up = highs[i] - highs[i - 1], down = lows[i - 1] - lows[i];
-    plusDM.push(up > down && up > 0 ? up : 0);
-    minusDM.push(down > up && down > 0 ? down : 0);
-    tr.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
-  }
-  let sTR = tr.slice(0, period).reduce((a, b) => a + b, 0);
-  let sPlus = plusDM.slice(0, period).reduce((a, b) => a + b, 0);
-  let sMinus = minusDM.slice(0, period).reduce((a, b) => a + b, 0);
-  let dxList = [], pDI = 0, mDI = 0;
-
-  for (let i = period; i < tr.length; i++) {
-    sTR = sTR - (sTR / period) + tr[i];
-    sPlus = sPlus - (sPlus / period) + plusDM[i];
-    sMinus = sMinus - (sMinus / period) + minusDM[i];
-    pDI = sTR === 0 ? 0 : (sPlus / sTR) * 100;
-    mDI = sTR === 0 ? 0 : (sMinus / sTR) * 100;
-    let sumDI = pDI + mDI;
-    dxList.push(sumDI === 0 ? 0 : (Math.abs(pDI - mDI) / sumDI) * 100);
-  }
-  let adx = dxList.slice(0, period).reduce((a, b) => a + b, 0) / period;
-  for (let i = period; i < dxList.length; i++) adx = ((adx * (period - 1)) + dxList[i]) / period;
-  return { adx, pDI, mDI };
-}
-
-async function obtenerVelasMultiExchange(pairUnderscore, interval) {
-  // 1. Intentar primero en Gate.io (tiene VELVET, H, US, BTC, ETH, AVAX, LINK, SOL)
-  const gateUrl = `https://gateio.ws{pairUnderscore}&interval=${interval}&limit=210`;
-  const proxyGate = `https://allorigins.win{encodeURIComponent(gateUrl)}`;
-  
-  try {
-    const resp = await fetch(proxyGate);
-    if (resp.ok) {
-      const data = await resp.json();
-      if (Array.isArray(data) && data.length > 30) {
-        const candles = data.slice(0, -1); // Velas cerradas
-        // Gate formato: [timestamp, volume, close, high, low, open]
-        return {
-          closes: candles.map(c => parseFloat(c)),
-          highs: candles.map(c => parseFloat(c)),
-          lows: candles.map(c => parseFloat(c)),
-          fuente: "Gate.io"
-        };
-      }
-    }
-  } catch (e) {}
-
-  // 2. Respaldo automático en MEXC si Gate no lo tiene
-  const symbolMexc = pairUnderscore.replace("_", "");
-  const mexcInterval = interval === '1h' ? '60m' : interval;
-  const mexcUrl = `https://mexc.com{symbolMexc}&interval=${mexcInterval}&limit=210`;
-  const proxyMexc = `https://allorigins.win{encodeURIComponent(mexcUrl)}`;
-
-  const respMexc = await fetch(proxyMexc);
-  if (!respMexc.ok) throw new Error("No encontrado en Gate/MEXC");
-  const dataMexc = await respMexc.json();
-  if (!Array.isArray(dataMexc) || dataMexc.length < 30) throw new Error("Pocos datos históricos");
-  
-  const candlesMexc = dataMexc.slice(0, -1);
-  return {
-    highs: candlesMexc.map(c => parseFloat(c)),
-    lows: candlesMexc.map(c => parseFloat(c)),
-    closes: candlesMexc.map(c => parseFloat(c)),
-    fuente: "MEXC"
-  };
-}
-
 async function analizar() {
   const resDiv = document.getElementById('resultados');
-  const checks = document.querySelectorAll('#coinList input:checked');
-  const interval = document.getElementById('timeframe').value;
-  if (checks.length === 0) { resDiv.innerHTML = "<p style='text-align:center'>Selecciona al menos una moneda.</p>"; return; }
+  const checks = Array.from(document.querySelectorAll('#coinList input:checked')).map(c => c.value);
+  const tf = document.getElementById('timeframe').value;
   
-  resDiv.innerHTML = "<p style='text-align:center'>⏳ Consultando Gate.io / MEXC...</p>";
-  let html = "";
-
-  for (let chk of checks) {
-    const pair = chk.value;
-    const label = chk.parentElement.textContent.trim();
-    try {
-      const { highs, lows, closes, fuente } = await obtenerVelasMultiExchange(pair, interval);
-      const precio = closes[closes.length - 1];
-      const rsi = calcRSI(closes, 14);
-      const ema200 = calcEMA(closes, 200);
-      const { adx, pDI, mDI } = calcADX(highs, lows, closes, 14);
-      const alcista = pDI > mDI;
-      const sobreEma = precio > ema200;
-
-      let estado = "😴 Sin señal fuerte (Esperar)";
-      let clase = "";
-
-      if (adx > 25 && alcista && sobreEma && rsi >= 40 && rsi <= 52) {
-        estado = "🟢 COMPRA EN RETROCESO (Tendencia Alcista)"; clase = "bull";
-      } else if (adx > 25 && alcista && sobreEma && rsi >= 65) {
-        estado = "🚀 IMPULSO ALCISTA FUERTE"; clase = "bull";
-      } else if (adx > 25 && !alcista && !sobreEma && rsi >= 48 && rsi <= 60) {
-        estado = "🔴 VENTA EN REBOTE (Tendencia Bajista)"; clase = "bear";
-      } else if (adx <= 25 && rsi <= 28) {
-        estado = "⚡ SOBREVENTA EXTREMA EN RANGO"; clase = "warn";
-      } else if (adx <= 25 && rsi >= 72) {
-        estado = "⚠️ SOBRECOMPRA EXTREMA EN RANGO"; clase = "warn";
-      }
-
-      html += `
-        <div class="res-card ${clase}">
-          <div class="row"><strong>🪙 ${label} <small style="color:#64748b">(${fuente})</small></strong> <strong>$${precio < 1 ? precio.toFixed(6) : precio.toFixed(2)}</strong></div>
-          <div class="row"><span>RSI: <b>${rsi.toFixed(1)}</b></span> <span>ADX: <b>${adx.toFixed(1)}</b></span> <span>EMA200: <b>${sobreEma ? 'Encima ⬆️' : 'Debajo ⬇️'}</b></span></div>
-          <div class="badge">${estado}</div>
-        </div>`;
-    } catch (e) {
-      html += `<div class="res-card">⚠️ ${label}: ${e.message}</div>`;
-    }
+  if (checks.length === 0) {
+    resDiv.innerHTML = "<p style='text-align:center'>Selecciona al menos una moneda.</p>";
+    return;
   }
-  resDiv.innerHTML = html;
+
+  resDiv.innerHTML = "<p style='text-align:center'>⏳ Cargando lectura...</p>";
+  
+  try {
+    const resp = await fetch('datos.json?t=' + Date.now());
+    if (!resp.ok) throw new Error("Aún no se ha ejecutado el escáner en Actions");
+    const json = await resp.json();
+    
+    document.getElementById('ultimaAct').textContent = "Última lectura: " + json.actualizado;
+    const lista = json.datos[tf] || [];
+    let html = "";
+
+    for (let par of checks) {
+      const item = lista.find(x => x.par === par);
+      if (!item || item.error) {
+        html += `<div class="res-card">⚠️ ${par}: ${item ? item.error : 'Sin datos'}</div>`;
+        continue;
+      }
+      const precioFmt = item.precio < 1 ? item.precio.toFixed(6) : item.precio.toFixed(2);
+      html += `
+        <div class="res-card ${item.clase}">
+          <div class="row"><strong>🪙 ${item.par} <small style="color:#64748b">(${item.fuente})</small></strong> <strong>$${precioFmt}</strong></div>
+          <div class="row"><span>RSI: <b>${item.rsi}</b></span> <span>ADX: <b>${item.adx}</b></span> <span>EMA200: <b>${item.sobre_ema ? 'Encima ⬆️' : 'Debajo ⬇️'}</b></span></div>
+          <div class="badge">${item.estado}</div>
+        </div>`;
+    }
+    resDiv.innerHTML = html;
+  } catch (e) {
+    resDiv.innerHTML = `<div class="res-card">⚠️ ${e.message}</div>`;
+  }
 }
 </script>
 </body>
 </html>
+
