@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radar Cripto Personal</title>
+  <title>Radar Cripto Pro</title>
+  <script src="https://unpkg.com"></script>
   <style>
     body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 16px; margin: 0; }
     .container { max-width: 480px; margin: auto; }
@@ -13,21 +14,23 @@
     label.title { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; color: #cbd5e1; }
     .coins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
     .coin-item { background: #0f172a; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
-    select, button { width: 100%; padding: 13px; border-radius: 10px; border: none; font-size: 1rem; font-weight: bold; }
+    select, button.main-btn { width: 100%; padding: 13px; border-radius: 10px; border: none; font-size: 1rem; font-weight: bold; }
     select { background: #0f172a; color: white; border: 1px solid #475569; margin-bottom: 16px; }
-    button { background: #0284c7; color: white; cursor: pointer; }
+    button.main-btn { background: #0284c7; color: white; cursor: pointer; }
     .res-card { background: #1e293b; border-left: 5px solid #64748b; border-radius: 12px; padding: 14px; margin-top: 12px; }
     .bull { border-left-color: #22c55e; }
     .bear { border-left-color: #ef4444; }
     .warn { border-left-color: #f59e0b; }
     .row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.92rem; }
     .badge { padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: block; margin-top: 8px; background: #0f172a; text-align: center; }
+    .chart-btn { width: 100%; margin-top: 8px; padding: 9px; background: #334155; color: #e2e8f0; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+    .chart-box { width: 100%; height: 230px; margin-top: 10px; display: none; border-radius: 8px; overflow: hidden; }
   </style>
 </head>
 <body>
 <div class="container">
-  <h1>📈 Radar Cripto RSI + ADX</h1>
-  <p class="sub" id="ultimaAct">Escáner Personalizado en Tiempo Real</p>
+  <h1>📈 Radar Cripto Pro</h1>
+  <p class="sub" id="ultimaAct">Velas + Señales Compra/Venta</p>
 
   <div class="card">
     <label class="title">🪙 Tus Criptomonedas:</label>
@@ -37,9 +40,9 @@
       <label class="coin-item"><input type="checkbox" value="VELVET/USDT" checked> VELVET/USDT</label>
       <label class="coin-item"><input type="checkbox" value="H/USDT" checked> H/USDT</label>
       <label class="coin-item"><input type="checkbox" value="US/USDT" checked> US/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="DEXE/USDT" checked> AVAX/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="AVAX/USDT" checked> AVAX/USDT</label>
       <label class="coin-item"><input type="checkbox" value="LINK/USDT" checked> LINK/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="PLAY/USD"> SOL/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="SOL/USDT"> SOL/USDT</label>
     </div>
 
     <label class="title">⏱️ Temporalidad:</label>
@@ -50,54 +53,81 @@
       <option value="4h">4 horas</option>
     </select>
 
-    <button onclick="analizar()">🔍 ANALIZAR MERCADO</button>
+    <button class="main-btn" onclick="analizar()">🔍 ANALIZAR MERCADO</button>
   </div>
 
   <div id="resultados"></div>
 </div>
 
 <script>
+let datosGlobales = {};
+
 async function analizar() {
   const resDiv = document.getElementById('resultados');
   const checks = Array.from(document.querySelectorAll('#coinList input:checked')).map(c => c.value);
   const tf = document.getElementById('timeframe').value;
   
-  if (checks.length === 0) {
-    resDiv.innerHTML = "<p style='text-align:center'>Selecciona al menos una moneda.</p>";
-    return;
-  }
-
-  resDiv.innerHTML = "<p style='text-align:center'>⏳ Cargando lectura...</p>";
+  if (checks.length === 0) { resDiv.innerHTML = "<p style='text-align:center'>Selecciona al menos una moneda.</p>"; return; }
+  resDiv.innerHTML = "<p style='text-align:center'>⏳ Cargando velas y lectura...</p>";
   
   try {
     const resp = await fetch('datos.json?t=' + Date.now());
-    if (!resp.ok) throw new Error("Aún no se ha ejecutado el escáner en Actions");
     const json = await resp.json();
-    
     document.getElementById('ultimaAct').textContent = "Última lectura: " + json.actualizado;
     const lista = json.datos[tf] || [];
+    datosGlobales = {};
     let html = "";
 
-    for (let par of checks) {
+    checks.forEach((par, idx) => {
       const item = lista.find(x => x.par === par);
       if (!item || item.error) {
         html += `<div class="res-card">⚠️ ${par}: ${item ? item.error : 'Sin datos'}</div>`;
-        continue;
+        return;
       }
+      datosGlobales[idx] = item.velas || [];
       const precioFmt = item.precio < 1 ? item.precio.toFixed(6) : item.precio.toFixed(2);
       html += `
         <div class="res-card ${item.clase}">
           <div class="row"><strong>🪙 ${item.par} <small style="color:#64748b">(${item.fuente})</small></strong> <strong>$${precioFmt}</strong></div>
           <div class="row"><span>RSI: <b>${item.rsi}</b></span> <span>ADX: <b>${item.adx}</b></span> <span>EMA200: <b>${item.sobre_ema ? 'Encima ⬆️' : 'Debajo ⬇️'}</b></span></div>
           <div class="badge">${item.estado}</div>
+          <button class="chart-btn" onclick="verGrafica(${idx})">📊 Ver Gráfica de Velas</button>
+          <div id="chart-${idx}" class="chart-box"></div>
         </div>`;
-    }
+    });
     resDiv.innerHTML = html;
   } catch (e) {
-    resDiv.innerHTML = `<div class="res-card">⚠️ ${e.message}</div>`;
+    resDiv.innerHTML = `<div class="res-card">⚠️ Error cargando datos</div>`;
+  }
+}
+
+function verGrafica(idx) {
+  const box = document.getElementById(`chart-${idx}`);
+  if (box.style.display === "block") {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  box.innerHTML = "";
+  
+  const chart = LightweightCharts.createChart(box, {
+    width: box.clientWidth,
+    height: 230,
+    layout: { background: { color: '#0f172a' }, textColor: '#cbd5e1' },
+    grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+    timeScale: { timeVisible: true, secondsVisible: false }
+  });
+  
+  const candleSeries = chart.addCandlestickSeries({
+    upColor: '#22c55e', downColor: '#ef4444', borderVisible: false,
+    wickUpColor: '#22c55e', wickDownColor: '#ef4444'
+  });
+  
+  if (datosGlobales[idx] && datosGlobales[idx].length > 0) {
+    candleSeries.setData(datosGlobales[idx]);
+    chart.timeScale().fitContent();
   }
 }
 </script>
 </body>
 </html>
-
