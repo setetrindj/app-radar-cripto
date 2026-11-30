@@ -6,7 +6,7 @@ from datetime import datetime
 
 MONEDAS = [
     'BTC/USDT', 'ETH/USDT', 'VELVET/USDT', 'H/USDT', 
-    'US/USDT', 'AVAX/USDT', 'LINK/USDT', 'SOL/USDT'
+    'US/USDT', 'DEXE/USDT', 'LINK/USDT', 'PLAY/USD'
 ]
 TEMPORALIDADES = ['15m', '30m', '1h', '4h']
 
