@@ -1,0 +1,333 @@
+{
+  "actualizado": "14:40 UTC",
+  "datos": {
+    "15m": [
+      {
+        "par": "BTC/USDT",
+        "fuente": "Gate.io",
+        "precio": 59096.1,
+        "rsi": 35.9,
+        "adx": 19.9,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "ETH/USDT",
+        "fuente": "Gate.io",
+        "precio": 1640.52,
+        "rsi": 36.3,
+        "adx": 19.7,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "VELVET/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.10264,
+        "rsi": 49.0,
+        "adx": 28.1,
+        "sobre_ema": true,
+        "estado": "🟢 COMPRA EN RETROCESO (Tendencia Alcista)",
+        "clase": "bull"
+      },
+      {
+        "par": "H/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.007527,
+        "rsi": 21.2,
+        "adx": 33.6,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "US/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.002926,
+        "rsi": 35.1,
+        "adx": 21.1,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "AVAX/USDT",
+        "fuente": "Gate.io",
+        "precio": 6.362,
+        "rsi": 41.1,
+        "adx": 18.7,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "LINK/USDT",
+        "fuente": "Gate.io",
+        "precio": 9.05,
+        "rsi": 45.3,
+        "adx": 13.8,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "SOL/USDT",
+        "fuente": "Gate.io",
+        "precio": 70.74,
+        "rsi": 36.5,
+        "adx": 18.5,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      }
+    ],
+    "30m": [
+      {
+        "par": "BTC/USDT",
+        "fuente": "Gate.io",
+        "precio": 59096.1,
+        "rsi": 36.8,
+        "adx": 15.3,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "ETH/USDT",
+        "fuente": "Gate.io",
+        "precio": 1640.52,
+        "rsi": 37.0,
+        "adx": 14.0,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "VELVET/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.10264,
+        "rsi": 51.3,
+        "adx": 25.9,
+        "sobre_ema": true,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "H/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.007527,
+        "rsi": 19.3,
+        "adx": 39.2,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "US/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.002926,
+        "rsi": 38.8,
+        "adx": 15.7,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "AVAX/USDT",
+        "fuente": "Gate.io",
+        "precio": 6.362,
+        "rsi": 41.7,
+        "adx": 12.3,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "LINK/USDT",
+        "fuente": "Gate.io",
+        "precio": 9.05,
+        "rsi": 43.1,
+        "adx": 13.5,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "SOL/USDT",
+        "fuente": "Gate.io",
+        "precio": 70.74,
+        "rsi": 39.1,
+        "adx": 14.0,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      }
+    ],
+    "1h": [
+      {
+        "par": "BTC/USDT",
+        "fuente": "Gate.io",
+        "precio": 59174.0,
+        "rsi": 42.1,
+        "adx": 17.4,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "ETH/USDT",
+        "fuente": "Gate.io",
+        "precio": 1639.42,
+        "rsi": 41.9,
+        "adx": 12.0,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "VELVET/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.09971,
+        "rsi": 45.9,
+        "adx": 12.4,
+        "sobre_ema": true,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "H/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.007658,
+        "rsi": 17.9,
+        "adx": 46.6,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "US/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.002949,
+        "rsi": 44.8,
+        "adx": 16.0,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "AVAX/USDT",
+        "fuente": "Gate.io",
+        "precio": 6.35,
+        "rsi": 42.5,
+        "adx": 20.9,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "LINK/USDT",
+        "fuente": "Gate.io",
+        "precio": 9.032,
+        "rsi": 41.6,
+        "adx": 23.2,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "SOL/USDT",
+        "fuente": "Gate.io",
+        "precio": 70.63,
+        "rsi": 42.5,
+        "adx": 13.2,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      }
+    ],
+    "4h": [
+      {
+        "par": "BTC/USDT",
+        "fuente": "Gate.io",
+        "precio": 59381.1,
+        "rsi": 44.2,
+        "adx": 18.2,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "ETH/USDT",
+        "fuente": "Gate.io",
+        "precio": 1655.59,
+        "rsi": 45.6,
+        "adx": 23.3,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "VELVET/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.10606,
+        "rsi": 62.7,
+        "adx": 41.3,
+        "sobre_ema": true,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "H/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.008152,
+        "rsi": 19.5,
+        "adx": 42.3,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "US/USDT",
+        "fuente": "Gate.io",
+        "precio": 0.00299,
+        "rsi": 42.9,
+        "adx": 21.2,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "AVAX/USDT",
+        "fuente": "Gate.io",
+        "precio": 6.406,
+        "rsi": 42.3,
+        "adx": 31.4,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "LINK/USDT",
+        "fuente": "Gate.io",
+        "precio": 9.065,
+        "rsi": 45.5,
+        "adx": 15.1,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      },
+      {
+        "par": "SOL/USDT",
+        "fuente": "Gate.io",
+        "precio": 71.03,
+        "rsi": 48.3,
+        "adx": 14.8,
+        "sobre_ema": false,
+        "estado": "😴 Sin señal fuerte (Esperar)",
+        "clase": ""
+      }
+    ]
+  }
+}
