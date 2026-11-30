@@ -10,7 +10,7 @@ MONEDAS = [
 ]
 TEMPORALIDADES = ['15m', '30m', '1h', '4h']
 
-gate = ccxt.gateio()
+gate = ccxt.gate()
 mexc = ccxt.mexc()
 
 resultados = {
