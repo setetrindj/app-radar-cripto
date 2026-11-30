@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radar Cripto RSI+ADX</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 16px; margin: 0; }
+    .container { max-width: 480px; margin: auto; }
+    h1 { font-size: 1.4rem; text-align: center; color: #38bdf8; margin-bottom: 4px; }
+    p.sub { text-align: center; color: #94a3b8; font-size: 0.85rem; margin-top: 0; margin-bottom: 16px; }
+    .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
+    label.title { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; color: #cbd5e1; }
+    .coins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+    .coin-item { background: #0f172a; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    select, button { width: 100%; padding: 13px; border-radius: 10px; border: none; font-size: 1rem; font-weight: bold; }
+    select { background: #0f172a; color: white; border: 1px solid #475569; margin-bottom: 16px; }
+    button { background: #0284c7; color: white; cursor: pointer; }
+    .res-card { background: #1e293b; border-left: 5px solid #64748b; border-radius: 12px; padding: 14px; margin-top: 12px; }
+    .bull { border-left-color: #22c55e; }
+    .bear { border-left-color: #ef4444; }
+    .warn { border-left-color: #f59e0b; }
+    .row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.92rem; }
+    .badge { padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: block; margin-top: 8px; background: #0f172a; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>📈 Radar Cripto RSI + ADX</h1>
+  <p class="sub">Escáner Técnico Instantáneo</p>
+
+  <div class="card">
+    <label class="title">🪙 Selecciona Criptomonedas:</label>
+    <div class="coins" id="coinList">
+      <label class="coin-item"><input type="checkbox" value="XBTUSDT" checked> BTC/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="ETHUSDT" checked> ETH/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="SOLUSDT" checked> SOL/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="AVAXUSDT" checked> AVAX/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="LINKUSDT"> LINK/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="XRPUSDT"> XRP/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="ADAUSDT"> ADA/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="DOGEUSDT"> DOGE/USDT</label>
+    </div>
+
+    <label class="title">⏱️ Temporalidad:</label>
+    <select id="timeframe">
+      <option value="15">15 minutos</option>
+      <option value="30" selected>30 minutos</option>
+      <option value="60">1 hora</option>
+      <option value="240">4 horas</option>
+      <option value="1440">1 día</option>
+    </select>
+
+    <button onclick="analizar()">🔍 ANALIZAR AHORA</button>
+  </div>
+
+  <div id="resultados"></div>
+</div>
+
+<script>
+function calcRSI(closes, period = 14) {
+  let gains = 0, losses = 0;
+  for (let i = 1; i <= period; i++) {
+    let diff = closes[i] - closes[i - 1];
+    if (diff >= 0) gains += diff; else losses -= diff;
+  }
+  let avgGain = gains / period, avgLoss = losses / period;
+  for (let i = period + 1; i < closes.length; i++) {
+    let diff = closes[i] - closes[i - 1];
+    avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+    avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+  }
+  return avgLoss === 0 ? 100 : 100 - (100 / (1 + (avgGain / avgLoss)));
+}
+
+function calcEMA(closes, period = 200) {
+  const k = 2 / (period + 1);
+  let ema = closes.slice(0, period).reduce((a, b) => a + b, 0) / period;
+  for (let i = period; i < closes.length; i++) ema = closes[i] * k + ema * (1 - k);
+  return ema;
+}
+
+function calcADX(highs, lows, closes, period = 14) {
+  let tr = [], plusDM = [], minusDM = [];
+  for (let i = 1; i < closes.length; i++) {
+    let up = highs[i] - highs[i - 1], down = lows[i - 1] - lows[i];
+    plusDM.push(up > down && up > 0 ? up : 0);
+    minusDM.push(down > up && down > 0 ? down : 0);
+    tr.push(Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
+  }
+  let sTR = tr.slice(0, period).reduce((a, b) => a + b, 0);
+  let sPlus = plusDM.slice(0, period).reduce((a, b) => a + b, 0);
+  let sMinus = minusDM.slice(0, period).reduce((a, b) => a + b, 0);
+  let dxList = [], pDI = 0, mDI = 0;
+
+  for (let i = period; i < tr.length; i++) {
+    sTR = sTR - (sTR / period) + tr[i];
+    sPlus = sPlus - (sPlus / period) + plusDM[i];
+    sMinus = sMinus - (sMinus / period) + minusDM[i];
+    pDI = (sPlus / sTR) * 100;
+    mDI = (sMinus / sTR) * 100;
+    dxList.push((Math.abs(pDI - mDI) / (pDI + mDI)) * 100);
+  }
+  let adx = dxList.slice(0, period).reduce((a, b) => a + b, 0) / period;
+  for (let i = period; i < dxList.length; i++) adx = ((adx * (period - 1)) + dxList[i]) / period;
+  return { adx, pDI, mDI };
+}
+
+async function analizar() {
+  const resDiv = document.getElementById('resultados');
+  const checks = document.querySelectorAll('#coinList input:checked');
+  const interval = document.getElementById('timeframe').value;
+  if (checks.length === 0) { resDiv.innerHTML = "<p style='text-align:center'>Selecciona al menos una moneda.</p>"; return; }
+  
+  resDiv.innerHTML = "<p style='text-align:center'>⏳ Consultando mercado...</p>";
+  let html = "";
+
+  for (let chk of checks) {
+    const pair = chk.value;
+    const label = chk.parentElement.textContent.trim();
+    try {
+      const resp = await fetch(`https://kraken.com{pair}&interval=${interval}`);
+      const json = await resp.json();
+      const key = Object.keys(json.result).find(k => k !== 'last');
+      const candles = json.result[key].slice(0, -1);
+
+      const highs = candles.map(c => parseFloat(c[2]));
+      const lows = candles.map(c => parseFloat(c[3]));
+      const closes = candles.map(c => parseFloat(c[4]));
+      const precio = closes[closes.length - 1];
+
+      const rsi = calcRSI(closes, 14);
+      const ema200 = calcEMA(closes, 200);
+      const { adx, pDI, mDI } = calcADX(highs, lows, closes, 14);
+      const alcista = pDI > mDI;
+      const sobreEma = precio > ema200;
+
+      let estado = "😴 Sin señal fuerte (Esperar)";
+      let clase = "";
+
+      if (adx > 25 && alcista && sobreEma && rsi >= 40 && rsi <= 52) {
+        estado = "🟢 COMPRA EN RETROCESO (Tendencia Alcista)"; clase = "bull";
+      } else if (adx > 25 && alcista && sobreEma && rsi >= 65) {
+        estado = "🚀 IMPULSO ALCISTA FUERTE"; clase = "bull";
+      } else if (adx > 25 && !alcista && !sobreEma && rsi >= 48 && rsi <= 60) {
+        estado = "🔴 VENTA EN REBOTE (Tendencia Bajista)"; clase = "bear";
+      } else if (adx <= 25 && rsi <= 28) {
+        estado = "⚡ SOBREVENTA EXTREMA EN RANGO"; clase = "warn";
+      } else if (adx <= 25 && rsi >= 72) {
+        estado = "⚠️ SOBRECOMPRA EXTREMA EN RANGO"; clase = "warn";
+      }
+
+      html += `
+        <div class="res-card ${clase}">
+          <div class="row"><strong>🪙 ${label}</strong> <strong>$${precio.toFixed(4)}</strong></div>
+          <div class="row"><span>RSI: <b>${rsi.toFixed(1)}</b></span> <span>ADX: <b>${adx.toFixed(1)}</b></span> <span>EMA200: <b>${sobreEma ? 'Encima ⬆️' : 'Debajo ⬇️'}</b></span></div>
+          <div class="badge">${estado}</div>
+        </div>`;
+    } catch (e) {
+      html += `<div class="res-card">⚠️ Error leyendo ${label}</div>`;
+    }
+  }
+  resDiv.innerHTML = html;
+}
+</script>
+</body>
+</html>
