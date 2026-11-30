@@ -53,7 +53,7 @@
         "clase": ""
       },
       {
-        "par": "AVAX/USDT",
+        "par": "DEXE/USDT",
         "fuente": "Gate.io",
         "precio": 6.362,
         "rsi": 41.1,
@@ -63,7 +63,7 @@
         "clase": ""
       },
       {
-        "par": "LINK/USDT",
+        "par": "PLAY/USD",
         "fuente": "Gate.io",
         "precio": 9.05,
         "rsi": 45.3,
@@ -135,7 +135,7 @@
         "clase": ""
       },
       {
-        "par": "AVAX/USDT",
+        "par": "DEXE/USDT",
         "fuente": "Gate.io",
         "precio": 6.362,
         "rsi": 41.7,
@@ -145,7 +145,7 @@
         "clase": ""
       },
       {
-        "par": "LINK/USDT",
+        "par": "PLAY/USD",
         "fuente": "Gate.io",
         "precio": 9.05,
         "rsi": 43.1,
@@ -217,7 +217,7 @@
         "clase": ""
       },
       {
-        "par": "AVAX/USDT",
+        "par": "DEXE/USDT",
         "fuente": "Gate.io",
         "precio": 6.35,
         "rsi": 42.5,
@@ -227,7 +227,7 @@
         "clase": ""
       },
       {
-        "par": "LINK/USDT",
+        "par": "PLAY/USD",
         "fuente": "Gate.io",
         "precio": 9.032,
         "rsi": 41.6,
@@ -299,7 +299,7 @@
         "clase": ""
       },
       {
-        "par": "AVAX/USDT",
+        "par": "DEXE/USDT",
         "fuente": "Gate.io",
         "precio": 6.406,
         "rsi": 42.3,
@@ -309,7 +309,7 @@
         "clase": ""
       },
       {
-        "par": "LINK/USDT",
+        "par": "PLAY/USD",
         "fuente": "Gate.io",
         "precio": 9.065,
         "rsi": 45.5,
