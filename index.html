@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -33,23 +34,23 @@
   <div class="card">
     <label class="title">🪙 Tus Criptomonedas:</label>
     <div class="coins" id="coinList">
-      <label class="coin-item"><input type="checkbox" value="BTC" checked> BTC/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="ETH" checked> ETH/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="VELVET" checked> VELVET/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="H" checked> H/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="US" checked> US/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="AVAX" checked> AVAX/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="LINK" checked> LINK/USDT</label>
-      <label class="coin-item"><input type="checkbox" value="SOL"> SOL/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="BTCUSDT" checked> BTC/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="ETHUSDT" checked> ETH/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="AVAXUSDT" checked> AVAX/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="LINKUSDT" checked> LINK/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="SOLUSDT" checked> SOL/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="XRPUSDT"> XRP/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="ADAUSDT"> ADA/USDT</label>
+      <label class="coin-item"><input type="checkbox" value="DOGEUSDT"> DOGE/USDT</label>
     </div>
 
     <label class="title">⏱️ Temporalidad:</label>
     <select id="timeframe">
-      <option value="15">15 minutos</option>
-      <option value="30" selected>30 minutos</option>
-      <option value="60">1 hora</option>
-      <option value="240">4 horas</option>
-      <option value="1440">1 día</option>
+      <option value="15m">15 minutos</option>
+      <option value="30m" selected>30 minutos</option>
+      <option value="1h">1 hora</option>
+      <option value="4h">4 horas</option>
+      <option value="1d">1 día</option>
     </select>
 
     <button onclick="analizar()">🔍 ANALIZAR MERCADO</button>
@@ -109,26 +110,17 @@ function calcADX(highs, lows, closes, period = 14) {
   return { adx, pDI, mDI };
 }
 
-async function obtenerVelasCryptoCompare(symbol, intervalMin) {
-  let endpoint = "histominute";
-  let aggregate = parseInt(intervalMin);
-  if (aggregate === 60) { endpoint = "histohour"; aggregate = 1; }
-  else if (aggregate === 240) { endpoint = "histohour"; aggregate = 4; }
-  else if (aggregate === 1440) { endpoint = "histoday"; aggregate = 1; }
-
-  const url = `https://cryptocompare.com{endpoint}?fsym=${symbol}&tsym=USDT&limit=210&aggregate=${aggregate}`;
+async function obtenerVelasBinance(symbol, interval) {
+  const url = `https://binance.vision{symbol}&interval=${interval}&limit=210`;
   const resp = await fetch(url);
-  const json = await resp.json();
+  if (!resp.ok) throw new Error("Par no disponible");
+  const data = await resp.json();
+  const candles = data.slice(0, -1); // Velas cerradas
 
-  if (json.Response !== "Success" || !json.Data || !json.Data.Data) {
-    throw new Error(json.Message || "Sin datos");
-  }
-
-  const candles = json.Data.Data.slice(0, -1); // Velas cerradas
   return {
-    highs: candles.map(c => c.high),
-    lows: candles.map(c => c.low),
-    closes: candles.map(c => c.close)
+    highs: candles.map(c => parseFloat(c)),
+    lows: candles.map(c => parseFloat(c)),
+    closes: candles.map(c => parseFloat(c))
   };
 }
 
@@ -145,7 +137,7 @@ async function analizar() {
     const symbol = chk.value;
     const label = chk.parentElement.textContent.trim();
     try {
-      const { highs, lows, closes } = await obtenerVelasCryptoCompare(symbol, interval);
+      const { highs, lows, closes } = await obtenerVelasBinance(symbol, interval);
       const precio = closes[closes.length - 1];
       const rsi = calcRSI(closes, 14);
       const ema200 = calcEMA(closes, 200);
