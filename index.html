@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Radar Cripto Pro</title>
-  <script src="https://unpkg.com"></script>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 16px; margin: 0; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 14px; margin: 0; }
     .container { max-width: 480px; margin: auto; }
     h1 { font-size: 1.4rem; text-align: center; color: #38bdf8; margin-bottom: 4px; }
     p.sub { text-align: center; color: #94a3b8; font-size: 0.85rem; margin-top: 0; margin-bottom: 16px; }
     .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
     label.title { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; color: #cbd5e1; }
-    .coins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
-    .coin-item { background: #0f172a; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .coins { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-bottom: 16px; }
+    .coin-item { background: #0f172a; padding: 10px 8px; border-radius: 8px; display: flex !important; align-items: center; gap: 6px; font-size: 0.88rem; border: 1px solid #1e293b; }
     select, button.main-btn { width: 100%; padding: 13px; border-radius: 10px; border: none; font-size: 1rem; font-weight: bold; }
     select { background: #0f172a; color: white; border: 1px solid #475569; margin-bottom: 16px; }
     button.main-btn { background: #0284c7; color: white; cursor: pointer; }
@@ -24,7 +24,8 @@
     .row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 0.92rem; }
     .badge { padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; display: block; margin-top: 8px; background: #0f172a; text-align: center; }
     .chart-btn { width: 100%; margin-top: 8px; padding: 9px; background: #334155; color: #e2e8f0; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
-    .chart-box { width: 100%; height: 230px; margin-top: 10px; display: none; border-radius: 8px; overflow: hidden; }
+    .chart-box { width: 100%; margin-top: 10px; display: none; background: #0f172a; border-radius: 8px; padding: 8px; border: 1px solid #334155; }
+    canvas { width: 100%; height: 200px; display: block; }
   </style>
 </head>
 <body>
@@ -92,7 +93,9 @@ async function analizar() {
           <div class="row"><span>RSI: <b>${item.rsi}</b></span> <span>ADX: <b>${item.adx}</b></span> <span>EMA200: <b>${item.sobre_ema ? 'Encima ⬆️' : 'Debajo ⬇️'}</b></span></div>
           <div class="badge">${item.estado}</div>
           <button class="chart-btn" onclick="verGrafica(${idx})">📊 Ver Gráfica de Velas</button>
-          <div id="chart-${idx}" class="chart-box"></div>
+          <div id="box-${idx}" class="chart-box">
+            <canvas id="canvas-${idx}"></canvas>
+          </div>
         </div>`;
     });
     resDiv.innerHTML = html;
@@ -102,31 +105,81 @@ async function analizar() {
 }
 
 function verGrafica(idx) {
-  const box = document.getElementById(`chart-${idx}`);
+  const box = document.getElementById(`box-${idx}`);
   if (box.style.display === "block") {
     box.style.display = "none";
     return;
   }
   box.style.display = "block";
-  box.innerHTML = "";
-  
-  const chart = LightweightCharts.createChart(box, {
-    width: box.clientWidth,
-    height: 230,
-    layout: { background: { color: '#0f172a' }, textColor: '#cbd5e1' },
-    grid: { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
-    timeScale: { timeVisible: true, secondsVisible: false }
-  });
-  
-  const candleSeries = chart.addCandlestickSeries({
-    upColor: '#22c55e', downColor: '#ef4444', borderVisible: false,
-    wickUpColor: '#22c55e', wickDownColor: '#ef4444'
-  });
-  
-  if (datosGlobales[idx] && datosGlobales[idx].length > 0) {
-    candleSeries.setData(datosGlobales[idx]);
-    chart.timeScale().fitContent();
+
+  const velas = datosGlobales[idx];
+  const canvas = document.getElementById(`canvas-${idx}`);
+  const ctx = canvas.getContext('2d');
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 200 * dpr;
+  ctx.scale(dpr, dpr);
+
+  const W = rect.width;
+  const H = 200;
+  ctx.clearRect(0, 0, W, H);
+
+  if (!velas || velas.length === 0) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("Sin velas guardadas.", 15, 100);
+    return;
   }
+
+  let maxP = -Infinity, minP = Infinity;
+  velas.forEach(v => {
+    if (v.high > maxP) maxP = v.high;
+    if (v.low < minP) minP = v.low;
+  });
+  const rango = (maxP - minP) || 1;
+  const padTop = 18, padBot = 18, padRight = 55;
+  const chartW = W - padRight;
+  const chartH = H - padTop - padBot;
+  const toY = p => padTop + chartH - ((p - minP) / rango) * chartH;
+
+  ctx.strokeStyle = "#1e293b";
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10px monospace";
+  for (let i = 0; i <= 3; i++) {
+    let pVal = minP + (rango * i / 3);
+    let y = toY(pVal);
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(chartW, y);
+    ctx.stroke();
+    ctx.fillText(pVal < 1 ? pVal.toFixed(5) : pVal.toFixed(2), chartW + 4, y + 3);
+  }
+
+  const step = chartW / velas.length;
+  const bodyW = Math.max(2, step * 0.65);
+
+  velas.forEach((v, i) => {
+    const x = i * step + step / 2;
+    const isBull = v.close >= v.open;
+    const color = isBull ? "#22c55e" : "#ef4444";
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x, toY(v.high));
+    ctx.lineTo(x, toY(v.low));
+    ctx.stroke();
+
+    const yOpen = toY(v.open);
+    const yClose = toY(v.close);
+    const bodyTop = Math.min(yOpen, yClose);
+    const bodyH = Math.max(1.5, Math.abs(yClose - yOpen));
+
+    ctx.fillStyle = color;
+    ctx.fillRect(x - bodyW / 2, bodyTop, bodyW, bodyH);
+  });
 }
 </script>
 </body>
